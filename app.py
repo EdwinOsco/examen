@@ -41,7 +41,6 @@ def crear_estudiante():
     nuevo_estudiante = {
         "id": len(estudiantes) + 1,
         "nombre": request.json.get("nombre", ""),
-        "edad": request.json.get("edad", 0)
     }
     estudiantes.append(nuevo_estudiante)
     return jsonify({
