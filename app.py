@@ -1,72 +1,63 @@
-from flask import Flask, jsonify, render_template,request
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
 @app.route("/")
 def index():
-    return "<h1>Bienvenido al Sistema de Productos</h1>"
+    return "<h1>Bienvenido al Sistema de Gestión de Estudiantes</h1>"
 
-@app.route("/acercade")
+@app.route("/curso")
 def acerca_de():
-    datos={
-        "aplicacion": "Gestion de Productos",
-        "version": 1.0,
-        "autor": "Edwin Osco Quispe"
+    datos = {
+        "curso": "Gestión de Estudiantes",
+        "semestre": "TI-2025",
+        "estudiante": "Edwin Osco Quispe"
     }
     return jsonify(datos)
 
-# Lista inicial de productos
-productos = [
-    {"id": 1, "nombre": "Laptop", "precio": 5500},
-    {"id": 2, "nombre": "Mouse", "precio": 150},
-    {"id": 3, "nombre": "Teclado", "precio": 250}
+# Lista inicial de estudiantes
+estudiantes = [
+    {"id": 1, "nombre": "Ana Flores", "carrera": "auditoría"},
+    {"id": 2, "nombre": "Luis Loza", "carrera": "sistemas"},
+    {"id": 3, "nombre": "Marta Pinto", "carrera": "derecho"}
 ]
 
+# GET - Obtener todos los estudiantes
+@app.route("/api/estudiantes/", methods=['GET'])
+def listar_estudiantes():
+    return jsonify(estudiantes)
 
-# GET - Obtener todos los productos
-@app.route("/api/productos/", methods=['GET'])
-def listar_productos():
-    return jsonify(productos)
+# GET - Obtener un estudiante específico por ID
+@app.route("/api/estudiantes/<int:estudiante_id>", methods=['GET'])
+def obtener_estudiante(estudiante_id):
+    estudiante = next((e for e in estudiantes if e['id'] == estudiante_id), None)
+    if estudiante:
+        return jsonify(estudiante)
+    return jsonify({'error': 'Estudiante no encontrado'}), 404
 
-# GET - Obtener un producto específico por ID
-@app.route("/api/productos/<int:producto_id>", methods=['GET'])
-def obtener_producto(producto_id):
-    producto = None
-    for p in productos:
-        if p['id'] == producto_id:
-            producto = p
-            break
-    if producto:
-        return jsonify(producto)
-    return jsonify({'error': 'Producto no encontrado'}), 404
-
-# POST - Crear un nuevo producto
-@app.route("/api/productos", methods=['POST'])
-def crear_producto():
-    nuevo_producto = {
-        "id": len(productos) + 1,
+# POST - Crear un nuevo estudiante
+@app.route("/api/estudiantes", methods=['POST'])
+def crear_estudiante():
+    nuevo_estudiante = {
+        "id": len(estudiantes) + 1,
         "nombre": request.json.get("nombre", ""),
-        "precio": request.json.get("precio", 0)
+        "edad": request.json.get("edad", 0)
     }
-    productos.append(nuevo_producto)
+    estudiantes.append(nuevo_estudiante)
     return jsonify({
-        "mensaje": "Producto creado",
-        "producto": nuevo_producto      
+        "mensaje": "Estudiante creado correctamente",
+        "estudiante": nuevo_estudiante
     }), 201
 
-# DELETE - Eliminar un producto por ID
-@app.route("/api/productos/<int:producto_id>", methods=['DELETE'])
-def eliminar_producto(producto_id):
-    global productos
-    producto = None
-    for p in productos:
-        if p['id'] == producto_id:
-            producto = p
-            break
-    if producto:
-        productos = [p for p in productos if p['id'] != producto_id]
-        return jsonify({'mensaje': 'Producto eliminado'}), 200
-    return jsonify({'error': 'Producto no encontrado'}), 404
+# DELETE - Eliminar un estudiante por ID
+@app.route("/api/estudiantes/<int:estudiante_id>", methods=['DELETE'])
+def eliminar_estudiante(estudiante_id):
+    global estudiantes
+    estudiante = next((e for e in estudiantes if e['id'] == estudiante_id), None)
+    if estudiante:
+        estudiantes = [e for e in estudiantes if e['id'] != estudiante_id]
+        return jsonify({'mensaje': 'Estudiante eliminado correctamente'}), 200
+    return jsonify({'error': 'Estudiante no encontrado'}), 404
 
 if __name__ == "__main__":
-    app.run (debug=True)
+    app.run(debug=True)
